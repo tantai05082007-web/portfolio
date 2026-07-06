@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { LiveProjectButton } from './LiveProjectButton';
 import { FadeIn } from './FadeIn';
+import { Magnet } from './Magnet';
 
 interface Project {
   num: string;
@@ -27,7 +28,7 @@ const projectsData: Project[] = [
     img1: 'https://images.unsplash.com/photo-1547082299-de196ea013d6?w=600&q=80',
     img2: 'https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=600&q=80',
     img3: 'https://images.unsplash.com/photo-1591453089816-0fbb971b454c?w=800&q=80',
-    link: 'https://drive.google.com/file/d/1FNu4Lkx1SoTlxY2zUA_LcYbRZH3Ib9Ao/view?usp=drive_link',
+    link: 'https://drive.google.com/file/d/1oAqKTCjkLuriaIwSCbUSONtBrXE_ALat/view?usp=drive_link',
   },
   {
     num: '02',
@@ -84,9 +85,9 @@ const projectsData: Project[] = [
     goal: 'Xây dựng bộ nguyên tắc liêm chính học thuật cá nhân khi ứng dụng AI phục vụ học tập tại Đại học Công nghệ.',
     process: 'Nghiên cứu các quy định về đạo đức AI. Thiết lập bộ 6 quy tắc cá nhân: luôn trích dẫn nguồn AI, không dùng AI sao chép bài làm, luôn kiểm chứng chéo thông tin chuyên môn.',
     result: 'Bản cam kết sử dụng AI có trách nhiệm giúp định hướng hành vi tự học và bảo mật dữ liệu học thuật số.',
-    img1: '/media__1780772903013.jpg',
-    img2: '/media__1780772900525.png',
-    img3: '/media__1780772897666.png',
+    img1: `${import.meta.env.BASE_URL}media__1780772903013.jpg`,
+    img2: `${import.meta.env.BASE_URL}media__1780772900525.png`,
+    img3: `${import.meta.env.BASE_URL}media__1780772897666.png`,
     link: 'https://drive.google.com/file/d/18xLWNjajsEJ9LIBQjc4ZmenmqcFLWD6m/view?usp=drive_link',
   },
 ];
@@ -127,52 +128,67 @@ export const ProjectsSection: React.FC = () => {
           </FadeIn>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left mt-8">
-            <FadeIn
-              delay={0.1}
-              y={30}
-              duration={0.8}
-              className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA]">
-                  Kiến thức & Kỹ năng
-                </h3>
-                <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
-                  Môn học đã trang bị cho mình nền tảng vững chắc về quản trị dữ liệu số, tư duy khai thác tài nguyên khoa học nâng cao, kỹ năng Prompt Engineering thực tế và quy trình cộng tác làm việc nhóm hiện đại. Đây là bệ phóng quan trọng giúp nâng cao năng lực học tập số của mình.
-                </p>
-              </div>
+            <FadeIn delay={0.1} y={30} duration={0.8}>
+              <motion.div
+                whileHover={{
+                  y: -8,
+                  borderColor: 'rgba(168, 85, 247, 0.4)',
+                  boxShadow: '0 15px 35px -15px rgba(168, 85, 247, 0.25)',
+                }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 h-full flex flex-col justify-between transition-all duration-300"
+              >
+                <div>
+                  <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA] transition-colors duration-300 group-hover:text-purple-400">
+                    Kiến thức & Kỹ năng
+                  </h3>
+                  <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
+                    Môn học đã trang bị cho mình nền tảng vững chắc về quản trị dữ liệu số, tư duy khai thác tài nguyên khoa học nâng cao, kỹ năng Prompt Engineering thực tế và quy trình cộng tác làm việc nhóm hiện đại. Đây là bệ phóng quan trọng giúp nâng cao năng lực học tập số của mình.
+                  </p>
+                </div>
+              </motion.div>
             </FadeIn>
 
-            <FadeIn
-              delay={0.2}
-              y={30}
-              duration={0.8}
-              className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA]">
-                  Điều tâm đắc nhất
-                </h3>
-                <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
-                  Mình cảm thấy tâm đắc nhất là được tiếp cận và thực hành trực tiếp các công cụ AI tạo sinh tiên tiến, học cách viết Prompt có cấu trúc rõ ràng để khai thác triệt để sức mạnh của AI trong việc tóm tắt bài báo khoa học và hỗ trợ tư duy học tập một cách có trách nhiệm.
-                </p>
-              </div>
+            <FadeIn delay={0.2} y={30} duration={0.8}>
+              <motion.div
+                whileHover={{
+                  y: -8,
+                  borderColor: 'rgba(236, 72, 153, 0.4)',
+                  boxShadow: '0 15px 35px -15px rgba(236, 72, 153, 0.25)',
+                }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 h-full flex flex-col justify-between transition-all duration-300"
+              >
+                <div>
+                  <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA]">
+                    Điều tâm đắc nhất
+                  </h3>
+                  <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
+                    Mình cảm thấy tâm đắc nhất là được tiếp cận và thực hành trực tiếp các công cụ AI tạo sinh tiên tiến, học cách viết Prompt có cấu trúc rõ ràng để khai thác triệt để sức mạnh của AI trong việc tóm tắt bài báo khoa học và hỗ trợ tư duy học tập một cách có trách nhiệm.
+                  </p>
+                </div>
+              </motion.div>
             </FadeIn>
 
-            <FadeIn
-              delay={0.3}
-              y={30}
-              duration={0.8}
-              className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 flex flex-col justify-between"
-            >
-              <div>
-                <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA]">
-                  Thách thức & Vượt qua
-                </h3>
-                <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
-                  Thách thức lớn nhất của mình là học cách cân bằng giữa thiết kế mạch nhúng (phần cứng) và việc tích hợp các kỹ năng số mới một cách linh hoạt. Mình đã vượt qua nhờ lập kế hoạch dự án nhóm chi tiết, phân chia vai trò rõ ràng và liên tục phản biểu chéo các kết quả tìm kiếm.
-                </p>
-              </div>
+            <FadeIn delay={0.3} y={30} duration={0.8}>
+              <motion.div
+                whileHover={{
+                  y: -8,
+                  borderColor: 'rgba(59, 130, 246, 0.4)',
+                  boxShadow: '0 15px 35px -15px rgba(59, 130, 246, 0.25)',
+                }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="bg-[#111] p-8 rounded-[30px] border border-[#D7E2EA]/10 h-full flex flex-col justify-between transition-all duration-300"
+              >
+                <div>
+                  <h3 className="text-lg uppercase tracking-wider font-semibold mb-4 text-[#D7E2EA]">
+                    Thách thức & Vượt qua
+                  </h3>
+                  <p className="font-light leading-relaxed text-[#D7E2EA]/70 text-sm">
+                    Thách thức lớn nhất của mình là học cách cân bằng giữa thiết kế mạch nhúng (phần cứng) và việc tích hợp các kỹ năng số mới một cách linh hoạt. Mình đã vượt qua nhờ lập kế hoạch dự án nhóm chi tiết, phân chia vai trò rõ ràng và liên tục phản biểu chéo các kết quả tìm kiếm.
+                  </p>
+                </div>
+              </motion.div>
             </FadeIn>
           </div>
         </div>
@@ -193,12 +209,14 @@ export const ProjectsSection: React.FC = () => {
           </div>
           <div className="flex flex-col text-left md:text-right gap-2">
             <p className="text-xs uppercase tracking-widest text-[#D7E2EA]/40">Thông tin liên hệ</p>
-            <a
-              href="mailto:25020785@vnu.edu.vn"
-              className="text-[#D7E2EA] font-semibold text-lg md:text-xl hover:text-white transition-colors duration-200"
-            >
-              25020785@vnu.edu.vn
-            </a>
+            <Magnet strength={3} padding={40}>
+              <a
+                href="mailto:25020785@vnu.edu.vn"
+                className="text-[#D7E2EA] font-semibold text-lg md:text-xl hover:text-white transition-colors duration-200 block"
+              >
+                25020785@vnu.edu.vn
+              </a>
+            </Magnet>
             <p className="text-[#D7E2EA]/30 text-xs mt-4">
               &copy; {new Date().getFullYear()} Trần Tấn Tài. Tất cả quyền được bảo lưu.
             </p>
@@ -259,16 +277,18 @@ const ProjectCard: React.FC<{ index: number; project: Project }> = ({ index, pro
               </h3>
             </div>
           </div>
-          {/* Live Project Button */}
-          <LiveProjectButton
-            label="Chi tiết"
-            disabled={!project.link}
-            onClick={() => {
-              if (project.link) {
-                window.open(project.link, '_blank', 'noopener,noreferrer');
-              }
-            }}
-          />
+          {/* Live Project Button wrapped with Magnet */}
+          <Magnet strength={3} padding={60}>
+            <LiveProjectButton
+              label="Chi tiết"
+              disabled={!project.link}
+              onClick={() => {
+                if (project.link) {
+                  window.open(project.link, '_blank', 'noopener,noreferrer');
+                }
+              }}
+            />
+          </Magnet>
         </div>
 
         {/* Middle Row - Assignment details (Goal, Process, Result) */}
@@ -291,33 +311,95 @@ const ProjectCard: React.FC<{ index: number; project: Project }> = ({ index, pro
         <div className="grid grid-cols-1 md:grid-cols-10 gap-4 sm:gap-6 w-full">
           {/* Left Column (40% width) */}
           <div className="md:col-span-4 flex flex-col gap-4 sm:gap-6">
-            <img
+            <TiltImage
               src={project.img1}
               alt={`${project.title} - view 1`}
-              loading="lazy"
-              className="w-full object-cover rounded-[30px] sm:rounded-[40px] md:rounded-[40px]"
-              style={{ height: 'clamp(90px, 12vw, 150px)' }}
+              heightStyle="clamp(90px, 12vw, 150px)"
             />
-            <img
+            <TiltImage
               src={project.img2}
               alt={`${project.title} - view 2`}
-              loading="lazy"
-              className="w-full object-cover rounded-[30px] sm:rounded-[40px] md:rounded-[40px]"
-              style={{ height: 'clamp(110px, 15vw, 190px)' }}
+              heightStyle="clamp(110px, 15vw, 190px)"
             />
           </div>
 
           {/* Right Column (60% width) */}
           <div className="md:col-span-6 flex">
-            <img
+            <TiltImage
               src={project.img3}
               alt={`${project.title} - hero view`}
-              loading="lazy"
-              className="w-full object-cover rounded-[30px] sm:rounded-[40px] md:rounded-[40px] min-h-[180px] md:h-auto"
+              className="min-h-[180px] md:h-auto"
             />
           </div>
         </div>
       </motion.div>
+    </div>
+  );
+};
+
+const TiltImage: React.FC<{
+  src: string;
+  alt: string;
+  className?: string;
+  style?: React.CSSProperties;
+  heightStyle?: string;
+}> = ({ src, alt, className = '', style, heightStyle }) => {
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+
+    // Normalised offset (-0.5 to 0.5)
+    const mouseX = (e.clientX - rect.left) / width - 0.5;
+    const mouseY = (e.clientY - rect.top) / height - 0.5;
+
+    // Maximum 3D tilt angles (15 degrees)
+    setRotateX(-mouseY * 15);
+    setRotateY(mouseX * 15);
+  };
+
+  const handleMouseLeave = () => {
+    setRotateX(0);
+    setRotateY(0);
+  };
+
+  const isHovered = rotateX !== 0 || rotateY !== 0;
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`overflow-hidden rounded-[30px] sm:rounded-[40px] md:rounded-[40px] w-full relative group cursor-pointer ${
+        heightStyle ? '' : 'flex'
+      } ${className}`}
+      style={{
+        perspective: '1000px',
+        ...style,
+      }}
+    >
+      <motion.img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className="w-full object-cover rounded-[30px] sm:rounded-[40px] md:rounded-[40px]"
+        style={{
+          height: heightStyle || '100%',
+        }}
+        animate={{
+          rotateX,
+          rotateY,
+          scale: isHovered ? 1.04 : 1,
+        }}
+        transition={{ type: 'spring', stiffness: 350, damping: 22 }}
+      />
+      {/* Glossy sheen overlay reflection */}
+      <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     </div>
   );
 };

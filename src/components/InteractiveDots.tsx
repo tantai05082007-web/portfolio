@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 
 export const InteractiveDots: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mouseRef = useRef({ x: -1000, y: -1000, radius: 160 });
+  const mouseRef = useRef({ x: -1000, y: -1000, rawX: -1000, rawY: -1000, radius: 160 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -13,6 +13,7 @@ export const InteractiveDots: React.FC = () => {
     let animationFrameId: number;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
+    let mouseOnScreen = false;
 
     // Color palette matching the portfolio branding gradient
     const colors = [
@@ -33,6 +34,9 @@ export const InteractiveDots: React.FC = () => {
       color: string;
       alpha: number;
       baseAlpha: number;
+      bobSpeed: number;
+      bobRange: number;
+      phaseOffset: number;
 
       constructor(x: number, y: number, color: string) {
         this.x = x;
@@ -45,7 +49,10 @@ export const InteractiveDots: React.FC = () => {
         this.color = color;
         // Subtle base opacity
         this.baseAlpha = Math.random() * 0.35 + 0.2;
-        this.alpha = this.baseAlpha;
+        this.alpha = 0; // Start invisible
+        this.bobSpeed = Math.random() * 0.001 + 0.001; // speed in rad per ms
+        this.bobRange = Math.random() * 3 + 3; // 3 to 6px bobbing range
+        this.phaseOffset = Math.random() * Math.PI * 2;
       }
 
       draw() {
@@ -67,9 +74,9 @@ export const InteractiveDots: React.FC = () => {
         let targetX = this.baseX;
         let targetY = this.baseY;
         let targetSize = this.baseSize;
-        let targetAlpha = this.baseAlpha;
+        let targetAlpha = 0; // Default invisible
 
-        if (distance < maxDistance) {
+        if (mouseOnScreen && distance < maxDistance) {
           // Calculate 3D dome lens bulge factor (1 at center, 0 at boundary edge)
           const ratio = distance / maxDistance;
           const bulge = Math.cos(ratio * Math.PI / 2); // Cosine curve for spherical dome shape
@@ -78,15 +85,30 @@ export const InteractiveDots: React.FC = () => {
           const maxShift = 24; // Maximum pixels to shift outwards
           const shiftAmount = bulge * maxShift;
           
+          // Gentle bobbing calculation
+          const time = performance.now();
+          const bobX = Math.sin(time * this.bobSpeed + this.phaseOffset) * this.bobRange;
+          const bobY = Math.cos(time * this.bobSpeed + this.phaseOffset) * this.bobRange;
+
           if (distance > 0) {
-            targetX = this.baseX + (dx / distance) * shiftAmount;
-            targetY = this.baseY + (dy / distance) * shiftAmount;
+            targetX = this.baseX + bobX + (dx / distance) * shiftAmount;
+            targetY = this.baseY + bobY + (dy / distance) * shiftAmount;
+          } else {
+            targetX = this.baseX + bobX;
+            targetY = this.baseY + bobY;
           }
           
           // Scale size up (simulating 3D Z-axis translation towards the camera)
           targetSize = this.baseSize * (1 + 2.5 * bulge);
-          // Increase opacity / glow
-          targetAlpha = Math.min(1.0, this.baseAlpha + 0.7 * bulge);
+          // Opacity follows bulge curves for maximum aesthetic glow
+          targetAlpha = Math.min(1.0, bulge);
+        } else {
+          // When mouse is off screen or too far, return to original base position (without bobbing)
+          // and fade out completely.
+          targetX = this.baseX;
+          targetY = this.baseY;
+          targetSize = this.baseSize;
+          targetAlpha = 0;
         }
 
         // Smooth interpolation for fluid liquid-like movement and scaling
@@ -132,6 +154,23 @@ export const InteractiveDots: React.FC = () => {
 
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
+
+      // Smoothly interpolate active mouse coordinates to eliminate browser event jitter
+      if (mouseOnScreen) {
+        if (mouseRef.current.x === -1000) {
+          mouseRef.current.x = mouseRef.current.rawX;
+          mouseRef.current.y = mouseRef.current.rawY;
+        } else {
+          mouseRef.current.x += (mouseRef.current.rawX - mouseRef.current.x) * 0.2;
+          mouseRef.current.y += (mouseRef.current.rawY - mouseRef.current.y) * 0.2;
+        }
+      } else {
+        mouseRef.current.x = -1000;
+        mouseRef.current.y = -1000;
+        mouseRef.current.rawX = -1000;
+        mouseRef.current.rawY = -1000;
+      }
+
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].draw();
@@ -143,13 +182,25 @@ export const InteractiveDots: React.FC = () => {
     animate();
 
     const handleMouseMove = (event: MouseEvent) => {
-      mouseRef.current.x = event.clientX;
-      mouseRef.current.y = event.clientY;
+      mouseOnScreen = true;
+      mouseRef.current.rawX = event.clientX;
+      mouseRef.current.rawY = event.clientY;
     };
 
     const handleMouseLeave = () => {
-      mouseRef.current.x = -1000;
-      mouseRef.current.y = -1000;
+      mouseOnScreen = false;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length > 0) {
+        mouseOnScreen = true;
+        mouseRef.current.rawX = event.touches[0].clientX;
+        mouseRef.current.rawY = event.touches[0].clientY;
+      }
+    };
+
+    const handleTouchEnd = () => {
+      mouseOnScreen = false;
     };
 
     const handleResize = () => {
@@ -160,12 +211,20 @@ export const InteractiveDots: React.FC = () => {
 
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchstart', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
     window.addEventListener('resize', handleResize);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchstart', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
